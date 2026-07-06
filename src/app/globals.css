@@ -1,0 +1,212 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 240 10% 3.9%;
+    --card: 0 0% 100%;
+    --card-foreground: 240 10% 3.9%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 240 10% 3.9%;
+    --primary: 262 83% 58%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 240 4.8% 95.9%;
+    --secondary-foreground: 240 5.9% 10%;
+    --muted: 240 4.8% 95.9%;
+    --muted-foreground: 240 3.8% 46.1%;
+    --accent: 240 4.8% 95.9%;
+    --accent-foreground: 240 5.9% 10%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 240 5.9% 90%;
+    --input: 240 5.9% 90%;
+    --ring: 262 83% 58%;
+    --radius: 0.75rem;
+  }
+
+  .dark {
+    --background: 240 10% 3.9%;
+    --foreground: 0 0% 98%;
+    --card: 240 10% 6%;
+    --card-foreground: 0 0% 98%;
+    --popover: 240 10% 6%;
+    --popover-foreground: 0 0% 98%;
+    --primary: 263 70% 65%;
+    --primary-foreground: 240 10% 3.9%;
+    --secondary: 240 3.7% 15.9%;
+    --secondary-foreground: 0 0% 98%;
+    --muted: 240 3.7% 15.9%;
+    --muted-foreground: 240 5% 64.9%;
+    --accent: 240 3.7% 15.9%;
+    --accent-foreground: 0 0% 98%;
+    --destructive: 0 62.8% 50.6%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 240 3.7% 15.9%;
+    --input: 240 3.7% 15.9%;
+    --ring: 263 70% 65%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-feature-settings: "rlig" 1, "calt" 1;
+  }
+  ::selection {
+    @apply bg-primary/20;
+  }
+}
+
+@layer components {
+  .glass {
+    @apply bg-background/70 backdrop-blur-xl border border-border/50;
+  }
+  .gradient-text {
+    @apply bg-gradient-to-r from-violet-600 via-fuchsia-500 to-indigo-500 dark:from-violet-400 dark:via-fuchsia-400 dark:to-indigo-400 bg-clip-text text-transparent;
+  }
+  .gradient-border {
+    position: relative;
+  }
+  .gradient-border::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    padding: 1px;
+    border-radius: inherit;
+    background: linear-gradient(135deg, hsl(262 83% 58% / 0.4), hsl(316 70% 60% / 0.4), transparent);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: hsl(var(--border)); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: hsl(var(--muted-foreground)); }
+
+/* ---- Book TipTap editor ---------------------------------------------------
+   The editor renders the whole translated book in one ProseMirror instance.
+   Inside it, each source page is wrapped in a `[data-page-card]` div so the
+   user gets a stacked-paper Word feel without the cost of one editor per
+   page. Colors here are explicit (not theme tokens) because we want the
+   "paper" to stay white/light in dark mode for readability. */
+
+.book-tiptap-prose {
+  background: hsl(0 0% 92%);
+  padding: 1.5rem 0;
+  min-height: 70vh;
+}
+
+.book-tiptap-prose .tiptap-page-card {
+  background: #ffffff;
+  color: #111827;
+  /* Dimensions come from CSS vars set on the editor wrapper — backed by the
+     per-job page setup (mm → px at 96dpi). Fallbacks match A4 + 1-inch
+     margins so the card is still sensible if the vars are unset. */
+  width: var(--book-page-w, 794px);
+  min-height: var(--book-page-h, 1123px);
+  max-width: 100%;
+  margin: 0 auto 2rem auto;
+  padding:
+    var(--book-margin-t, 96px)
+    var(--book-margin-r, 96px)
+    var(--book-margin-b, 96px)
+    var(--book-margin-l, 96px);
+  border-radius: 4px;
+  box-shadow:
+    0 1px 3px rgba(0, 0, 0, 0.05),
+    0 10px 30px rgba(0, 0, 0, 0.12);
+  font-family: "Calibri", "Segoe UI", "Helvetica Neue", sans-serif;
+  font-size: 16px;
+  line-height: 1.65;
+  box-sizing: border-box;
+}
+
+.book-tiptap-prose .page-card-label {
+  user-select: none;
+  text-align: center;
+  font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
+  font-size: 11px;
+  color: #9ca3af;
+  letter-spacing: 0.04em;
+  margin: -1.5rem -2rem 1.75rem -2rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px dashed #e5e7eb;
+}
+
+.book-tiptap-prose p {
+  margin: 0.75rem 0;
+}
+
+.book-tiptap-prose h1,
+.book-tiptap-prose h2,
+.book-tiptap-prose h3 {
+  font-weight: 700;
+  line-height: 1.25;
+  color: #0f172a;
+}
+
+.book-tiptap-prose h1 { font-size: 1.875rem; margin: 1.75rem 0 0.75rem; }
+.book-tiptap-prose h2 { font-size: 1.5rem;   margin: 1.4rem 0 0.6rem; }
+.book-tiptap-prose h3 { font-size: 1.25rem;  margin: 1.2rem 0 0.5rem; }
+
+.book-tiptap-prose p.is-footnote,
+.book-tiptap-prose p[data-footnote="1"] {
+  font-size: 0.8rem;
+  font-style: italic;
+  color: #4b5563;
+  margin-top: 1.5rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid #e5e7eb;
+}
+
+.book-tiptap-prose ul,
+.book-tiptap-prose ol {
+  padding-left: 1.5rem;
+  margin: 0.75rem 0;
+}
+
+.book-tiptap-prose blockquote {
+  border-left: 3px solid #d1d5db;
+  margin: 1rem 0;
+  padding-left: 1rem;
+  font-style: italic;
+  color: #4b5563;
+}
+
+.book-tiptap-prose img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 1.25rem auto;
+  border-radius: 4px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+
+.book-tiptap-prose strong { font-weight: 700; }
+.book-tiptap-prose em { font-style: italic; }
+
+/* Empty-line placeholder courtesy of @tiptap/extension-placeholder.
+   `.is-editor-empty` is the class TipTap adds on a node whose content is "". */
+.book-tiptap-prose p.is-editor-empty:first-child::before,
+.book-tiptap-prose .is-empty::before {
+  content: attr(data-placeholder);
+  color: #9ca3af;
+  pointer-events: none;
+  height: 0;
+  float: left;
+}
+
+.book-tiptap-prose .ProseMirror-focused [data-element-id]:focus,
+.book-tiptap-prose [data-element-id]:focus-within {
+  background: rgba(59, 130, 246, 0.06);
+  border-radius: 3px;
+}

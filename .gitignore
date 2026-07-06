@@ -1,0 +1,28 @@
+node_modules
+.next
+out
+build
+
+# Env files
+.env
+.env.local
+.env*.local
+
+# OS / IDE
+.DS_Store
+.vscode/
+.idea/
+
+# Logs
+*.log
+
+# Vercel
+.vercel
+
+# Next.js build artifacts
+next-env.d.ts
+tsconfig.tsbuildinfo
+
+# Cloudflare tunnel binary (not part of the codebase)
+cloudflared.exe
+*.exe
