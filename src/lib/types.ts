@@ -154,6 +154,80 @@ export interface PdfPageBlocks {
   blocks: PdfBlock[];
 }
 
+// --- PDF editor (mutable working copy of a completed PdfJob) ---
+export type PdfEditSessionStatus = "DRAFT" | "RENDERING" | "READY" | "FAILED";
+
+export interface PdfEditSession {
+  id: string;
+  job_id: string;
+  user_id: string;
+  name: string | null;
+  status: PdfEditSessionStatus;
+  output_size_bytes: number | null;
+  error_message: string | null;
+  rendered_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface PdfEditedBlock {
+  id: string;
+  session_id: string;
+  original_block_id: string | null;
+  page: number;
+  z_order: number;
+  bbox_x0: number;
+  bbox_y0: number;
+  bbox_x1: number;
+  bbox_y1: number;
+  rotation_deg: number;
+  font: string;
+  font_size: number;
+  color_hex: string;
+  flags: number;
+  text: string;
+  is_deleted: boolean;
+}
+
+export interface PdfEditedBlocksPage {
+  page: number;
+  blocks: PdfEditedBlock[];
+}
+
+export interface PdfEditedBlockUpdate {
+  page?: number;
+  z_order?: number;
+  bbox_x0?: number;
+  bbox_y0?: number;
+  bbox_x1?: number;
+  bbox_y1?: number;
+  rotation_deg?: number;
+  font?: string;
+  font_size?: number;
+  color_hex?: string;
+  flags?: number;
+  text?: string;
+  is_deleted?: boolean;
+}
+
+/** One entry in a bulk-update batch — id required, everything else optional. */
+export type PdfEditedBlockBulkItem = PdfEditedBlockUpdate & { id: string };
+
+export interface PdfEditedBlockCreate {
+  page: number;
+  bbox_x0: number;
+  bbox_y0: number;
+  bbox_x1: number;
+  bbox_y1: number;
+  text?: string;
+  font?: string;
+  font_size?: number;
+  color_hex?: string;
+  flags?: number;
+  rotation_deg?: number;
+  z_order?: number;
+}
+
 // --- Book translator (large PDF -> reflowed DOCX) ---
 export type BookJobStatus =
   | "QUEUED"

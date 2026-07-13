@@ -2,6 +2,7 @@
 
 import { use, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
   ArrowRight,
@@ -11,6 +12,7 @@ import {
   FileText,
   Layers,
   Loader2,
+  Pencil,
   RefreshCcw,
   SkipForward,
   Sparkles,
@@ -24,7 +26,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Separator } from "@/components/ui/separator";
 import { PdfStatusBadge } from "@/components/pdf/PdfStatusBadge";
-import { pdfApi } from "@/lib/api";
+import { pdfApi, pdfEditApi } from "@/lib/api";
 import { labelOf } from "@/lib/languages";
 import { cn, formatBytes, formatDate } from "@/lib/utils";
 import { usePdfBlocks, usePdfJob } from "@/hooks/use-data";
@@ -38,10 +40,12 @@ export default function PdfJobDetailPage({
 }) {
   const { id } = use(params);
   const qc = useQueryClient();
+  const router = useRouter();
   const { data: job, isLoading } = usePdfJob(id);
   const [previewPage, setPreviewPage] = useState(1);
   const [cancelling, setCancelling] = useState(false);
   const [downloading, setDownloading] = useState(false);
+  const [openingEditor, setOpeningEditor] = useState(false);
 
   const blocksEnabled =
     !!job &&
@@ -65,6 +69,22 @@ export default function PdfJobDetailPage({
       toast.error("Failed to cancel");
     } finally {
       setCancelling(false);
+    }
+  };
+
+  const openEditor = async () => {
+    setOpeningEditor(true);
+    try {
+      const res = await pdfEditApi.createSession(id);
+      const session = res.data;
+      qc.invalidateQueries({ queryKey: ["pdf-edit-sessions", id] });
+      router.push(`/pdf/${id}/edit/${session.id}`);
+    } catch (err: unknown) {
+      const msg =
+        (err as { response?: { data?: { detail?: string } } })?.response?.data
+          ?.detail ?? "Failed to open editor";
+      toast.error(String(msg));
+      setOpeningEditor(false);
     }
   };
 
@@ -154,14 +174,34 @@ export default function PdfJobDetailPage({
                 </Button>
               )}
               {job.status === "COMPLETED" && (
-                <Button variant="gradient" size="sm" onClick={download} disabled={downloading}>
-                  {downloading ? (
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                  ) : (
-                    <Download className="h-3.5 w-3.5" />
-                  )}
-                  Download PDF
-                </Button>
+                <>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={openEditor}
+                    disabled={openingEditor}
+                  >
+                    {openingEditor ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    ) : (
+                      <Pencil className="h-3.5 w-3.5" />
+                    )}
+                    Open editor
+                  </Button>
+                  <Button
+                    variant="gradient"
+                    size="sm"
+                    onClick={download}
+                    disabled={downloading}
+                  >
+                    {downloading ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    ) : (
+                      <Download className="h-3.5 w-3.5" />
+                    )}
+                    Download PDF
+                  </Button>
+                </>
               )}
             </div>
           </div>

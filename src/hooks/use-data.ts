@@ -1,7 +1,14 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { bookApi, documentsApi, healthApi, jobsApi, pdfApi } from "@/lib/api";
+import {
+  bookApi,
+  documentsApi,
+  healthApi,
+  jobsApi,
+  pdfApi,
+  pdfEditApi,
+} from "@/lib/api";
 
 export const useDocuments = (page = 1, limit = 50) =>
   useQuery({
@@ -86,6 +93,38 @@ export const usePdfBlocks = (
     queryKey: ["pdf-blocks", jobId, page],
     queryFn: () => pdfApi.blocks(jobId!, page).then((r) => r.data),
     enabled: !!jobId && enabled,
+  });
+
+// --- PDF editor hooks ---
+export const usePdfEditSessions = (jobId: string | undefined) =>
+  useQuery({
+    queryKey: ["pdf-edit-sessions", jobId],
+    queryFn: () =>
+      pdfEditApi.listSessionsForJob(jobId!, 1, 50).then((r) => r.data),
+    enabled: !!jobId,
+  });
+
+export const usePdfEditSession = (sessionId: string | undefined) =>
+  useQuery({
+    queryKey: ["pdf-edit-session", sessionId],
+    queryFn: () => pdfEditApi.getSession(sessionId!).then((r) => r.data),
+    enabled: !!sessionId,
+    // Poll during render so the UI reacts as soon as the Celery task finishes.
+    refetchInterval: (q) => {
+      const s = q.state.data?.status;
+      return s === "RENDERING" ? 1500 : false;
+    },
+  });
+
+export const usePdfEditedBlocks = (
+  sessionId: string | undefined,
+  page: number,
+  enabled = true,
+) =>
+  useQuery({
+    queryKey: ["pdf-edited-blocks", sessionId, page],
+    queryFn: () => pdfEditApi.listBlocks(sessionId!, page).then((r) => r.data),
+    enabled: !!sessionId && enabled,
   });
 
 // --- Book translator hooks ---

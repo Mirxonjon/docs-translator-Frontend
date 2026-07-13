@@ -13,6 +13,12 @@ import type {
   DocumentItem,
   JobResult,
   Paginated,
+  PdfEditSession,
+  PdfEditedBlock,
+  PdfEditedBlockBulkItem,
+  PdfEditedBlockCreate,
+  PdfEditedBlockUpdate,
+  PdfEditedBlocksPage,
   PdfJob,
   PdfPageBlocks,
   PdfRenderMode,
@@ -166,6 +172,58 @@ export const pdfApi = {
   downloadBlob: (id: string) =>
     api.get<Blob>(`/pdf/jobs/${id}/download`, { responseType: "blob" }),
   cancel: (id: string) => api.delete<PdfJob>(`/pdf/jobs/${id}`),
+};
+
+// --- PDF editor (post-translation, in-browser layout tweaks) ---
+export const pdfEditApi = {
+  createSession: (jobId: string, name?: string) =>
+    api.post<PdfEditSession>(`/pdf/jobs/${jobId}/edit-sessions/`, {
+      name: name ?? null,
+    }),
+  listSessionsForJob: (jobId: string, page = 1, limit = 20) =>
+    api.get<Paginated<PdfEditSession>>(
+      `/pdf/jobs/${jobId}/edit-sessions/?page=${page}&limit=${limit}`,
+    ),
+  getSession: (sessionId: string) =>
+    api.get<PdfEditSession>(`/pdf/edit-sessions/${sessionId}`),
+  renameSession: (sessionId: string, name: string | null) =>
+    api.patch<PdfEditSession>(`/pdf/edit-sessions/${sessionId}`, { name }),
+  deleteSession: (sessionId: string) =>
+    api.delete(`/pdf/edit-sessions/${sessionId}`),
+
+  listBlocks: (sessionId: string, page: number, includeDeleted = false) =>
+    api.get<PdfEditedBlocksPage>(
+      `/pdf/edit-sessions/${sessionId}/blocks?page=${page}` +
+        (includeDeleted ? "&include_deleted=true" : ""),
+    ),
+  createBlock: (sessionId: string, data: PdfEditedBlockCreate) =>
+    api.post<PdfEditedBlock>(`/pdf/edit-sessions/${sessionId}/blocks`, data),
+  updateBlock: (
+    sessionId: string,
+    blockId: string,
+    data: PdfEditedBlockUpdate,
+  ) =>
+    api.patch<PdfEditedBlock>(
+      `/pdf/edit-sessions/${sessionId}/blocks/${blockId}`,
+      data,
+    ),
+  deleteBlock: (sessionId: string, blockId: string, hard = false) =>
+    api.delete(
+      `/pdf/edit-sessions/${sessionId}/blocks/${blockId}` +
+        (hard ? "?hard=true" : ""),
+    ),
+  bulkUpdateBlocks: (sessionId: string, updates: PdfEditedBlockBulkItem[]) =>
+    api.post<{ updated: number; not_found: string[] }>(
+      `/pdf/edit-sessions/${sessionId}/blocks/bulk-update`,
+      { updates },
+    ),
+
+  render: (sessionId: string) =>
+    api.post<PdfEditSession>(`/pdf/edit-sessions/${sessionId}/render`),
+  downloadBlob: (sessionId: string) =>
+    api.get<Blob>(`/pdf/edit-sessions/${sessionId}/download`, {
+      responseType: "blob",
+    }),
 };
 
 // --- Book translator (large PDF -> reflowed DOCX) ---
